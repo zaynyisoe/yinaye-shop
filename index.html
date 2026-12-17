@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ယဉ်အေး (Yin Aye) — ဓာတ်ပုံဆိုင်</title>
+<meta name="description" content="ယဉ်အေး ဓာတ်ပုံဆိုင် — သစ်သား၊ LED၊ လှည့်ဘောင်၊ မင်္ဂလာဆောင်ဘောင်များ">
+<style>
+:root{--brown:#6b3a1f;--dark:#3d2110;--cream:#fff8f0;--sand:#f3e2cf;--gold:#c98a2d;--red:#b03a2e;--green:#2e7d4f}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Noto Sans Myanmar",sans-serif;background:var(--cream);color:#2b1a0e}
+header{background:linear-gradient(135deg,var(--dark),var(--brown));color:#fff;padding:22px 16px;text-align:center}
+header h1{font-size:32px}header p{opacity:.9;margin-top:4px;font-size:14px}
+.bar{position:sticky;top:0;background:#fff8f0ee;backdrop-filter:blur(6px);padding:10px 12px;z-index:10;border-bottom:1px solid var(--sand)}
+.search{width:100%;padding:12px 14px;border:2px solid var(--sand);border-radius:12px;font-size:16px;background:#fff}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 2px}
+.chip{border:2px solid var(--brown);background:#fff;color:var(--brown);padding:7px 16px;border-radius:999px;font-size:14px;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--brown);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;padding:16px;max-width:1100px;margin:auto}
+.card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 3px 12px #0001;display:flex;flex-direction:column}
+.frame-art{height:140px;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#f7e8d4,#ecd9bd)}
+.frame-art .f{width:84px;height:104px;border:10px solid var(--brown);background:linear-gradient(160deg,#bcd8f0,#e8f2e2);box-shadow:inset 0 0 0 3px #fff,0 4px 10px #0003;position:relative}
+.frame-art .f::after{content:"🖼";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:26px}
+.card .body{padding:12px;display:flex;flex-direction:column;gap:4px;flex:1}
+.card h3{font-size:15px}.meta{font-size:13px;color:#7a5c42}
+.price{font-weight:700;color:var(--brown);font-size:16px}
+.stock{font-size:12px}.stock.ok{color:var(--green)}.stock.out{color:var(--red);font-weight:700}
+.btns{display:flex;gap:6px;margin-top:auto;padding-top:8px}
+button{font-family:inherit;cursor:pointer}
+.btn{flex:1;padding:9px 4px;border-radius:10px;border:2px solid var(--brown);background:#fff;color:var(--brown);font-size:13px;font-weight:600}
+.btn.primary{background:var(--brown);color:#fff}.btn:disabled{opacity:.4;cursor:not-allowed}
+#cartBtn{position:fixed;right:16px;bottom:96px;background:var(--dark);color:#fff;border:none;padding:13px 18px;border-radius:999px;font-size:15px;box-shadow:0 6px 18px #0004;z-index:20}
+#micWrap{position:fixed;left:0;right:0;bottom:0;background:#fff8f0f2;border-top:1px solid var(--sand);padding:10px 14px 16px;text-align:center;z-index:20}
+#mic{width:64px;height:64px;border-radius:50%;border:none;background:var(--brown);color:#fff;font-size:28px;box-shadow:0 6px 18px #0004}
+#mic.listening{background:var(--red);animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+#voiceText{font-size:13px;color:#7a5c42;margin-top:6px;min-height:18px}
+.modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal.open{display:flex}
+.sheet{background:#fff;border-radius:18px;padding:20px;max-width:520px;width:100%;max-height:88vh;overflow:auto}
+.sheet h2{margin-bottom:12px}
+.wall{background:linear-gradient(180deg,#efe3d0,#e2cdb0);border-radius:12px;padding:28px;display:flex;justify-content:center}
+.preview-frame{border:14px solid var(--brown);background:#fff;box-shadow:0 10px 30px #0005;max-width:280px;width:100%;aspect-ratio:4/5;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.preview-frame img{width:100%;height:100%;object-fit:cover}
+.cart-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee;font-size:14px}
+.total{font-size:18px;font-weight:800;text-align:right;padding-top:12px;color:var(--brown)}
+.close{width:100%;margin-top:14px;padding:12px;border:none;border-radius:12px;background:var(--brown);color:#fff;font-size:15px}
+footer{text-align:center;padding:24px 16px 150px;color:#7a5c42;font-size:13px}
+.empty{text-align:center;padding:40px;color:#7a5c42;grid-column:1/-1}
+</style>
+</head>
+<body>
+<header>
+  <h1>ယဉ်အေး</h1>
+  <p>Yin Aye · ဓာတ်ပုံဆိုင် — Custom size နှင့် မင်္ဂလာဆောင် အများအပြား မှာယူနိုင်ပါသည်</p>
+</header>
+<div class="bar">
+  <input class="search" id="search" placeholder="🔍 ရှာပါ — ဥပမာ သစ်သား 4x6 / LED / wedding">
+  <div class="chips" id="chips"></div>
+</div>
+<main class="grid" id="grid"></main>
+<footer>ယဉ်အေး ဓာတ်ပုံဆိုင် · ဈေးနှုန်းများ MMK ဖြင့်ဖော်ပြထားပါသည်</footer>
+
+<button id="cartBtn" onclick="openCart()">🛒 <span id="cartCount">0</span> · <span id="cartTotal">0</span> MMK</button>
+<div id="micWrap">
+  <button id="mic" onclick="toggleMic()" title="အသံနဲ့ရှာပါ">🎤</button>
+  <div id="voiceText">နှိပ်ပြီး မြန်မာလို ပြောပါ — ဥပမာ "သစ်သား frame ပြပါ"</div>
+</div>
+
+<div class="modal" id="previewModal"><div class="sheet">
+  <h2 id="pvTitle"></h2>
+  <div class="wall"><div class="preview-frame" id="pvFrame"><span style="color:#999">ဓာတ်ပုံ ရွေးပါ</span></div></div>
+  <input type="file" accept="image/*" id="photoInput" style="margin-top:14px;width:100%">
+  <button class="close" onclick="closeModal('previewModal')">ပိတ်မယ်</button>
+</div></div>
+
+<div class="modal" id="cartModal"><div class="sheet">
+  <h2>🛒 ဈေးဝယ်ခြင်း</h2><div id="cartRows"></div>
+  <div class="total" id="cartSum"></div>
+  <button class="close" onclick="closeModal('cartModal')">ဆက်ကြည့်မယ်</button>
+</div></div>
+
+<script>
+const PRODUCTS=[
+{id:"F01",name:"Classic Wooden Frame",my:"သစ်သားဘောင်",size:"4x6",style:"wooden",mat:"Natural Teak ကျွန်းသား",price:8000,stock:20,color:"#8a5a2b"},
+{id:"F02",name:"Classic Wooden Frame",my:"သစ်သားဘောင်",size:"5x7",style:"wooden",mat:"Dark Walnut",price:10000,stock:15,color:"#4a2c14"},
+{id:"F03",name:"Classic Wooden Frame",my:"သစ်သားဘောင်",size:"8x10",style:"wooden",mat:"Natural Teak ကျွန်းသား",price:18000,stock:8,color:"#8a5a2b"},
+{id:"F04",name:"Rotating Double-Sided Frame",my:"လှည့်ဘောင် နှစ်ဖက်လှ",size:"6 inch",style:"rotating",mat:"Black Metal",price:15000,stock:12,color:"#222"},
+{id:"F05",name:"Rotating Double-Sided Frame",my:"လှည့်ဘောင် နှစ်ဖက်လှ",size:"6 inch",style:"rotating",mat:"Gold Metal ရွှေ",price:17000,stock:0,color:"#c98a2d"},
+{id:"F06",name:"LED Light Frame",my:"မီးပါဘောင် LED",size:"4x6",style:"led",mat:"Warm White Light",price:20000,stock:10,color:"#e8d9a0"},
+{id:"F07",name:"LED Light Frame",my:"မီးပါဘောင် LED",size:"5x7",style:"led",mat:"RGB Light",price:25000,stock:6,color:"#9ad1e8"},
+{id:"F08",name:"Collage Frame 6 Photos",my:"ပုံ ၆ ပုံ ပေါင်းဘောင်",size:"10x12",style:"collage",mat:"White Wood",price:28000,stock:5,color:"#e8e2d8"},
+{id:"F09",name:"Collage Frame 9 Photos",my:"ပုံ ၉ ပုံ ပေါင်းဘောင်",size:"A4",style:"collage",mat:"Black Wood",price:35000,stock:4,color:"#222"},
+{id:"F10",name:"Wedding Frame",my:"မင်္ဂလာဆောင်ဘောင်",size:"8x10",style:"wedding",mat:"Silver Ornate ငွေ",price:30000,stock:6,color:"#b8bcc2"},
+{id:"F11",name:"Wedding Frame",my:"မင်္ဂလာဆောင်ဘောင်",size:"10x12",style:"wedding",mat:"Gold Ornate ရွှေ",price:45000,stock:3,color:"#c98a2d"},
+{id:"F12",name:"Baby Photo Frame",my:"ကလေးဘောင်",size:"5x7",style:"baby",mat:"Pastel Pink ပန်း",price:16000,stock:9,color:"#f2b8c6"},
+{id:"F13",name:"Baby Photo Frame",my:"ကလေးဘောင်",size:"5x7",style:"baby",mat:"Pastel Blue အပြာ",price:16000,stock:9,color:"#a8c8e8"},
+{id:"F14",name:"Minimalist Frame",my:"ရိုးရှင်းဘောင်",size:"A4",style:"minimal",mat:"Matte Black",price:22000,stock:11,color:"#222"},
+{id:"F15",name:"Minimalist Frame",my:"ရိုးရှင်းဘောင်",size:"4x6",style:"minimal",mat:"Matte White",price:7000,stock:25,color:"#eee"},
+{id:"F16",name:"Handmade Wooden Frame",my:"လက်လုပ် သစ်သားဘောင်",size:"6x8",style:"wooden",mat:"Carved Teak ပန်းပု",price:24000,stock:5,color:"#6b3a1f"}];
+const FILTERS=[["all","အားလုံး All"],["wooden","သစ်သား Wooden"],["rotating","လှည့် Rotating"],["led","မီးပါ LED"],["collage","ပေါင်း Collage"],["wedding","မင်္ဂလာ Wedding"]];
+let filter="all",cart={};
+const fmt=n=>n.toLocaleString("en-US");
+const chipsEl=document.getElementById("chips");
+FILTERS.forEach(([k,label])=>{const b=document.createElement("button");b.className="chip"+(k==="all"?" on":"");b.textContent=label;b.onclick=()=>{filter=k;document.querySelectorAll(".chip").forEach(c=>c.classList.remove("on"));b.classList.add("on");render()};chipsEl.appendChild(b)});
+function matches(p,q){
+  if(filter!=="all"&&p.style!==filter)return false;
+  if(!q)return true;
+  const hay=(p.name+" "+p.my+" "+p.size+" "+p.style+" "+p.mat).toLowerCase();
+  const syn={"သစ်သား":"wooden","မီး":"led","လှည့်":"rotating","မင်္ဂလာ":"wedding","ကလေး":"baby","ပေါင်း":"collage"};
+  return q.toLowerCase().split(/\s+/).every(w=>hay.includes(syn[w]||w));
+}
+function render(){
+  const q=document.getElementById("search").value.trim();
+  const list=PRODUCTS.filter(p=>matches(p,q));
+  document.getElementById("grid").innerHTML=list.length?list.map(p=>`
+  <div class="card">
+    <div class="frame-art"><div class="f" style="border-color:${p.color}"></div></div>
+    <div class="body">
+      <h3>${p.my}</h3><div class="meta">${p.name} · ${p.size}</div>
+      <div class="meta">${p.mat}</div>
+      <div class="price">${fmt(p.price)} MMK</div>
+      <div class="stock ${p.stock?"ok":"out"}">${p.stock?`ရှိပါတယ် (${p.stock})`:"ကုန်သွားပြီ Out of stock"}</div>
+      <div class="btns">
+        <button class="btn" onclick="preview('${p.id}')">📷 ပုံထည့်ကြည့်</button>
+        <button class="btn primary" ${p.stock?"":"disabled"} onclick="addCart('${p.id}')">ဝယ်မယ်</button>
+      </div>
+    </div>
+  </div>`).join(""):'<div class="empty">မတွေ့ပါ — တခြားစကားလုံးနဲ့ ရှာကြည့်ပါ</div>';
+}
+document.getElementById("search").addEventListener("input",render);
+function addCart(id){cart[id]=(cart[id]||0)+1;updateCart()}
+function updateCart(){
+  const items=Object.entries(cart);
+  document.getElementById("cartCount").textContent=items.reduce((s,[,n])=>s+n,0);
+  document.getElementById("cartTotal").textContent=fmt(items.reduce((s,[id,n])=>s+PRODUCTS.find(p=>p.id===id).price*n,0));
+}
+function openCart(){
+  const items=Object.entries(cart);
+  document.getElementById("cartRows").innerHTML=items.length?items.map(([id,n])=>{const p=PRODUCTS.find(x=>x.id===id);return `<div class="cart-row"><span>${p.my} ${p.size} × ${n}</span><span>${fmt(p.price*n)} MMK</span></div>`}).join(""):"<p>ဘာမှမရှိသေးပါ</p>";
+  document.getElementById("cartSum").textContent="စုစုပေါင်း "+fmt(items.reduce((s,[id,n])=>s+PRODUCTS.find(p=>p.id===id).price*n,0))+" MMK";
+  document.getElementById("cartModal").classList.add("open");
+}
+function preview(id){
+  const p=PRODUCTS.find(x=>x.id===id);
+  document.getElementById("pvTitle").textContent=p.my+" · "+p.size+" · "+fmt(p.price)+" MMK";
+  document.getElementById("pvFrame").style.borderColor=p.color;
+  document.getElementById("previewModal").classList.add("open");
+}
+document.getElementById("photoInput").addEventListener("change",e=>{
+  const f=e.target.files[0];if(!f)return;
+  const img=document.createElement("img");img.src=URL.createObjectURL(f);
+  const box=document.getElementById("pvFrame");box.innerHTML="";box.appendChild(img);
+});
+function closeModal(id){document.getElementById(id).classList.remove("open")}
+document.querySelectorAll(".modal").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("open")}));
+// Voice search (Web Speech API) with text fallback
+let rec=null;
+function toggleMic(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const vt=document.getElementById("voiceText");
+  if(!SR){vt.textContent="ဒီ browser မှာ အသံမရပါ — အပေါ်က search မှာ စာရိုက်ရှာပါ";document.getElementById("search").focus();return}
+  if(rec){rec.stop();rec=null;return}
+  rec=new SR();rec.lang="my-MM";rec.interimResults=false;
+  const mic=document.getElementById("mic");
+  rec.onstart=()=>{mic.classList.add("listening");vt.textContent="နားထောင်နေပါတယ်… မြန်မာလို ပြောပါ"};
+  rec.onresult=e=>{const t=e.results[0][0].transcript;vt.textContent="ကြားရတာ: "+t;document.getElementById("search").value=t;render()};
+  rec.onerror=e=>{vt.textContent="အသံမရပါ ("+e.error+") — စာရိုက်ရှာပါ";document.getElementById("search").focus()};
+  rec.onend=()=>{mic.classList.remove("listening");rec=null};
+  rec.start();
+}
+render();updateCart();
+</script>
+</body>
+</html>
